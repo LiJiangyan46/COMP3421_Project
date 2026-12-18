@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BorrowEasy</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" href="#dashboard"><span class="brand-mark" aria-hidden="true">BE</span>BorrowEasy</a>
+      <nav aria-label="Main navigation">
+        <a href="#dashboard" data-view="dashboard" aria-current="page">Dashboard</a>
+        <a href="#inventory" data-view="inventory">Inventory</a>
+        <a href="#loans" data-view="loans">Loans &amp; History</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <noscript><p class="notice notice-error">Enable JavaScript to use BorrowEasy.</p></noscript>
+    <p id="startup-error" class="notice notice-error" role="alert" hidden></p>
+    <p id="success-message" class="notice notice-success" role="status"></p>
+    <p id="action-error" class="notice notice-error" role="alert" tabindex="-1"></p>
+
+    <section id="view-dashboard" aria-labelledby="dashboard-title" hidden>
+      <div class="view-intro">
+        <p class="eyebrow">PERSONAL LENDING TRACKER</p>
+        <h1 id="dashboard-title" tabindex="-1">Dashboard</h1>
+        <p>See what’s on loan, what’s overdue, and what came back.</p>
+      </div>
+      <dl class="stats" aria-label="Lending summary">
+        <div class="stat"><dt>Total items</dt><dd id="total-items">0</dd></div>
+        <div class="stat"><dt>Currently lent</dt><dd id="lent-items">0</dd></div>
+        <div class="stat stat-overdue"><dt>Overdue loans</dt><dd id="overdue-loans">0</dd></div>
+      </dl>
+      <section class="panel" aria-labelledby="activity-title">
+        <div class="panel-heading">
+          <h2 id="activity-title">Recent activity</h2>
+          <a href="#loans">View loan history</a>
+        </div>
+        <p class="empty-state" id="activity-empty" hidden>No lending activity yet. <a href="#loans">Create a loan</a> to get started.</p>
+        <ul class="activity-list" id="activity-list"></ul>
+      </section>
+    </section>
+
+    <section id="view-inventory" aria-labelledby="inventory-title" hidden>
+      <div class="view-intro">
+        <h1 id="inventory-title" tabindex="-1">Inventory</h1>
+        <p>Manage items you lend and check which ones are available.</p>
+      </div>
+      <div class="work-area">
+        <section class="panel" aria-labelledby="item-list-title">
+          <h2 id="item-list-title" tabindex="-1">Your items</h2>
+          <p class="empty-state" id="item-empty" hidden>No items yet. Use the form to add your first item.</p>
+          <ul class="record-list" id="item-list"></ul>
+        </section>
+        <section class="panel form-panel" aria-labelledby="item-form-title">
+          <h2 id="item-form-title" tabindex="-1">Add an item</h2>
+          <form id="item-form">
+            <label for="item-name">Item name</label>
+            <input id="item-name" name="name" required maxlength="80">
+            <label for="item-category">Category <span>(optional)</span></label>
+            <input id="item-category" name="category" maxlength="40">
+            <label for="item-condition">Condition</label>
+            <select id="item-condition" name="condition" required>
+              <option>New</option>
+              <option selected>Good</option>
+              <option>Fair</option>
+              <option>Worn</option>
+            </select>
+            <label for="item-description">Description <span>(optional)</span></label>
+            <textarea id="item-description" name="description" rows="3" maxlength="240"></textarea>
+            <p class="notice notice-error form-error" id="item-error" role="alert" tabindex="-1"></p>
+            <div class="form-actions">
+              <button type="submit" class="primary" id="item-save">Add item</button>
+              <button type="button" id="item-cancel" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-loans" aria-labelledby="loans-title" hidden>
+      <div class="view-intro">
+        <h1 id="loans-title" tabindex="-1">Loans &amp; History</h1>
+        <p>Record a loan, track its due date, and keep a history of returns.</p>
+      </div>
+      <div class="work-area">
+        <section class="panel" aria-labelledby="loan-list-title">
+          <div class="panel-heading">
+            <h2 id="loan-list-title" tabindex="-1">Loan records</h2>
+            <div class="filter">
+              <label for="loan-filter">Status</label>
+              <select id="loan-filter">
+                <option value="all">All loans</option>
+                <option value="active">Active</option>
+                <option value="overdue">Overdue</option>
+                <option value="returned">Returned</option>
+              </select>
+            </div>
+          </div>
+          <p class="empty-state" id="loan-empty" hidden></p>
+          <ul class="record-list" id="loan-list"></ul>
+        </section>
+        <section class="panel form-panel" aria-labelledby="loan-form-title">
+          <h2 id="loan-form-title" tabindex="-1">Lend an item</h2>
+          <p class="form-hint" id="loan-hint" hidden>No items are available. <a href="#inventory">Add an item</a> or return an active loan first.</p>
+          <form id="loan-form">
+            <label for="loan-item">Item</label>
+            <select id="loan-item" name="itemId" required></select>
+            <label for="loan-borrower">Borrower name</label>
+            <input id="loan-borrower" name="borrowerName" required maxlength="80">
+            <label for="loan-lend-date">Lending date</label>
+            <input id="loan-lend-date" name="lendDate" type="date" required>
+            <label for="loan-due-date">Due date</label>
+            <input id="loan-due-date" name="dueDate" type="date" required>
+            <label for="loan-notes">Notes <span>(optional)</span></label>
+            <textarea id="loan-notes" name="notes" rows="3" maxlength="240"></textarea>
+            <p class="notice notice-error form-error" id="loan-error" role="alert" tabindex="-1"></p>
+            <div class="form-actions">
+              <button type="submit" class="primary" id="loan-save">Create loan</button>
+              <button type="button" id="loan-cancel" hidden>Cancel edit</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell site-footer">BorrowEasy · Records are saved in this browser.</footer>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <form method="dialog">
+      <h2 id="delete-title">Delete record?</h2>
+      <p id="delete-description"></p>
+      <div class="form-actions">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="delete" class="danger-solid">Delete</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
