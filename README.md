@@ -36,3 +36,5 @@ Optional developer checks (Node.js 22, no dependencies):
 ```sh
 node --test tests/store.test.mjs
 ```
+
+## Completed on 20 Dec, 2026
